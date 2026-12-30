@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drone Tilt — Random chords</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0D}
+a{color:#ECE8E1}a:hover{color:#ffffff}
+button{font:inherit;color:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #0B0B0D; color: #ECE8E1; font-family: 'Inter Tight', system-ui, sans-serif; display: flex; flex-direction: column; padding: 18px 18px 0">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+    <a href="Main.dc.html" style="height: 44px; display: flex; align-items: center; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #C9C5BD">‹ PLAY</a>
+    <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px; letter-spacing: 0.22em">CHORDS</span>
+    <span style="width: 64px"></span>
+  </div>
+
+  <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; background: #121215; border-radius: 14px; padding: 4px">
+    <button aria-pressed="false" style="height: 44px; border-radius: 10px; border: 0; background: transparent; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #9A978F">SONG</button>
+    <button aria-pressed="true" style="height: 44px; border-radius: 10px; border: 0; background: #26262B; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em">RANDOM</button>
+  </div>
+
+  <div style="margin-top: 14px; background: #040405; border: 1px solid #222226; border-radius: 20px; padding: 16px 18px">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #9A978F">LAST CHORDS</div>
+    <div style="display: flex; gap: 8px; margin-top: 12px; align-items: baseline; flex-wrap: wrap">
+      <span style="font-size: 17px; color: #8C8984">E♭maj7</span>
+      <span style="font-size: 17px; color: #8C8984">A♭/B♭</span>
+      <span style="font-size: 17px; color: #8C8984">Fm9</span>
+      <span style="font-size: 17px; color: #8C8984">D♭6/9</span>
+      <span style="font-size: 26px; font-weight: 600">G♭maj7♯11</span>
+    </div>
+  </div>
+
+  <div style="margin-top: 22px; display: flex; justify-content: space-between; align-items: baseline">
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #C9C5BD">HARMONIC RELATIONSHIP</span>
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: {{accent}}">40</span>
+  </div>
+  <div style="margin-top: 14px; position: relative; height: 28px">
+    <div style="position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 2px; background: #24242A"></div>
+    <div style="position: absolute; left: 0; width: 40%; top: 12px; height: 4px; border-radius: 2px; background: {{accent}}"></div>
+    <div style="position: absolute; left: 40%; top: 0; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: #ECE8E1; box-shadow: 0 2px 8px rgba(0,0,0,0.6)"></div>
+  </div>
+  <div style="display: flex; justify-content: space-between; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #8C8984">
+    <span>CLOSE</span><span>FAR</span>
+  </div>
+
+  <div style="margin-top: 22px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #C9C5BD">CHORD COLOURS</div>
+  <div style="margin-top: 6px; display: flex; flex-direction: column">
+    <sc-for list="{{colours}}" as="c" hint-placeholder-count="5">
+      <button aria-pressed="{{c.pressed}}" style="height: 50px; width: 100%; border: 0; border-bottom: 1px solid #1A1A1E; background: transparent; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 17px; text-align: left; color: {{c.color}}; font-weight: {{c.weight}}">
+        <span>{{c.name}}</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: {{accent}}">{{c.mark}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1"></div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-bottom: 28px">
+    <button style="height: 52px; border-radius: 14px; border: 1px solid #26262B; background: #19191C; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em">KEEP AS SONG</button>
+    <button style="height: 52px; border-radius: 14px; border: 1px solid #26262B; background: #19191C; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em">SAVE PDF</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF6A1F","options":["#FF6A1F","#F2C14E","#5BE3A8","#7AA7FF"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FF6A1F';
+    const names = ['Triads', 'Triads over bass notes', 'Simple chords', 'Jazz colours', 'Everything'];
+    const colours = names.map((name, i) => {
+      const on = i === 3;
+      return { name, pressed: on ? 'true' : 'false', mark: on ? '●' : '', color: on ? '#ECE8E1' : '#B5B1AA', weight: on ? 600 : 400 };
+    });
+    return { accent, colours };
+  }
+}
+</script>
+</body>
+</html>

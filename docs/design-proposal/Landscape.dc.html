@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drone Tilt — Play, phone sideways</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0D}
+a{color:#ECE8E1}a:hover{color:#ffffff}
+button{font:inherit;color:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 844px; height: 390px; box-sizing: border-box; overflow: hidden; background: #0B0B0D; color: #ECE8E1; font-family: 'Inter Tight', system-ui, sans-serif; display: flex; gap: 14px; padding: 20px 24px 20px 20px">
+
+  <nav aria-label="Screens" style="width: 64px; display: flex; flex-direction: column; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.12em">
+    <a href="Main.dc.html" aria-current="page" style="height: 64px; border-radius: 14px; background: #19191C; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: #ECE8E1"><span style="width: 5px; height: 5px; border-radius: 50%; background: {{accent}}"></span>PLAY</a>
+    <a href="Songs.dc.html" style="height: 64px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #8C8984">SONGS</a>
+    <a href="Midi.dc.html" style="height: 64px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #8C8984">MIDI</a>
+    <a href="Settings.dc.html" style="height: 64px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #8C8984">SETUP</a>
+  </nav>
+
+  <div style="flex: 1.35; min-width: 0; background: #040405; border: 1px solid #222226; border-radius: 20px; padding: 16px 20px; display: flex; flex-direction: column">
+    <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #9A978F">
+      <span>AUTUMN LEAVES · 3 / 12</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #5BE3A8"></span>TRACKING</span>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center">
+      <div style="display: flex; align-items: baseline; gap: 10px">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #9A978F">NEXT</span>
+        <span style="font-size: 26px; font-weight: 600; color: {{accent}}">Am9</span>
+      </div>
+      <div style="font-size: 104px; font-weight: 600; letter-spacing: -0.04em; line-height: 1">Cmaj9</div>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #9A978F">
+      <span>AURORA PAD · AMB OFF</span><span>KEY C</span>
+    </div>
+  </div>
+
+  <div style="width: 200px; background: #121215; border: 1px solid #1F1F23; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px">
+    <svg width="112" height="112" viewBox="0 0 148 148" role="img" aria-label="Head level: tilted slightly right, volume three quarters">
+      <circle cx="74" cy="74" r="68" fill="none" stroke="#24242A" stroke-width="4"></circle>
+      <circle cx="74" cy="74" r="68" fill="none" stroke="{{accent}}" stroke-width="4" stroke-linecap="round" stroke-dasharray="320 428" transform="rotate(90 74 74)"></circle>
+      <line x1="22" y1="84" x2="126" y2="64" stroke="#ECE8E1" stroke-width="2" stroke-linecap="round"></line>
+      <circle cx="80" cy="73" r="9" fill="#ECE8E1"></circle>
+    </svg>
+    <div style="display: flex; gap: 10px; align-items: center">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; color: #6F6C66">▲ BACK</span><button aria-label="Switch on nod back (previous chord)" style="width: 26px; height: 26px; border-radius: 50%; border: 1px solid {{accent}}; background: transparent; color: {{accent}}; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0">+</button>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; color: #C9C5BD">TILT ▶</span><button aria-label="Switch off tilt right (pause)" style="width: 26px; height: 26px; border-radius: 50%; border: 1px solid #3A3A40; background: #1E1E22; color: #ECE8E1; font-size: 16px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; color: #C9C5BD">◀ FADE</span><button aria-label="Switch off hold tilt left (fade and end)" style="width: 26px; height: 26px; border-radius: 50%; border: 1px solid #3A3A40; background: #1E1E22; color: #ECE8E1; font-size: 16px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; color: #C9C5BD">VOL</span><button aria-label="Switch off head-turn volume" style="width: 26px; height: 26px; border-radius: 50%; border: 1px solid #3A3A40; background: #1E1E22; color: #ECE8E1; font-size: 16px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
+    </div>
+  </div>
+
+  <div style="width: 176px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <button aria-label="Previous chord" style="border-radius: 14px; border: 1px solid #26262B; background: #19191C; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #C9C5BD">◀◀<br>PREV</button>
+    <button aria-label="Next chord" style="border-radius: 14px; border: 1px solid #26262B; background: #19191C; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #C9C5BD">▶▶<br>NEXT</button>
+    <button aria-label="Play or stop the drone" style="border-radius: 14px; border: 0; background: {{accent}}; color: #0B0B0D; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 10px; letter-spacing: 0.14em">❚❚<br>PLAYING</button>
+    <button aria-label="Set level" style="border-radius: 14px; border: 1px solid #26262B; background: #19191C; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #C9C5BD">◎<br>LEVEL</button>
+    <a href="Sounds.dc.html" style="grid-column: span 2; border-radius: 14px; border: 1px solid #1F1F23; background: #121215; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: #C9C5BD">SOUND<span style="color: #8C8984">›</span></a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF6A1F","options":["#FF6A1F","#F2C14E","#5BE3A8","#7AA7FF"]},"$preview":{"width":844,"height":390}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#FF6A1F' };
+  }
+}
+</script>
+</body>
+</html>

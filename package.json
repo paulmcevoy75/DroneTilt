@@ -1,0 +1,33 @@
+{
+  "name": "drone-tilt",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Droning chord progressions you advance by tilting your head.",
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/prepare-assets.mjs",
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "setup:android": "npm run build && npx cap add android && node scripts/patch-native.mjs android && npx cap sync android",
+    "setup:ios": "npm run build && npx cap add ios && node scripts/patch-native.mjs ios && npx cap sync ios",
+    "android": "npm run build && npx cap sync android && npx cap open android",
+    "ios": "npm run build && npx cap sync ios && npx cap open ios",
+    "build:lite": "vite build --mode lite",
+    "build:web": "vite build --mode web --outDir dist-web/drone-tilt",
+    "sync:android": "vite build && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "^8.0.1",
+    "@capacitor/android": "^8.5.2",
+    "@capacitor/core": "^8.5.2",
+    "@capacitor/ios": "^8.5.2",
+    "@fontsource/inter-tight": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@mediapipe/tasks-vision": "1.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.2",
+    "vite": "^8.3.2"
+  }
+}

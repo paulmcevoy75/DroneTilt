@@ -1,0 +1,7 @@
+{
+  "appId": "com.paulmcevoyguitars.dronetilt",
+  "appName": "Drone Tilt",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

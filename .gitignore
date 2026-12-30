@@ -1,0 +1,28 @@
+# Installed and built files (recreated by `npm install` / `npm run build`)
+node_modules/
+dist/
+dist-web/
+public/mediapipe/
+lite/public/mediapipe/
+android/app/src/main/assets/public/
+
+# Android Studio / Gradle working files
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+*.apk
+*.aab
+
+# Signing keys stay on your own computer — never on GitHub
+*.jks
+*.keystore
+keystore.properties
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+

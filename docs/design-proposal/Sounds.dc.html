@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drone Tilt — Sounds</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0D}
+a{color:#ECE8E1}a:hover{color:#ffffff}
+button{font:inherit;color:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #0B0B0D; color: #ECE8E1; font-family: 'Inter Tight', system-ui, sans-serif; display: flex; flex-direction: column; padding: 18px 18px 0; position: relative">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+    <a href="Main.dc.html" style="height: 44px; display: flex; align-items: center; gap: 6px; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #C9C5BD">‹ PLAY</a>
+    <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px; letter-spacing: 0.22em">SOUNDS</span>
+    <span style="width: 64px"></span>
+  </div>
+
+  <div style="margin-top: 10px; background: #040405; border: 1px solid #222226; border-radius: 20px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #9A978F">NOW · SYNTHS</span>
+      <span style="font-size: 30px; font-weight: 600; letter-spacing: -0.02em">Aurora Pad</span>
+    </div>
+    <button aria-label="Add Aurora Pad to favourites" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #2A2A2F; background: #141417; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="{{accent}}" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>
+    </button>
+  </div>
+
+  <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; background: #121215; border-radius: 14px; padding: 4px">
+    <button aria-pressed="true" style="height: 40px; border-radius: 10px; border: 0; background: #26262B; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em">ALL SOUNDS</button>
+    <button aria-pressed="false" style="height: 40px; border-radius: 10px; border: 0; background: transparent; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #9A978F">★ FAVOURITES</button>
+  </div>
+
+  <div style="margin-top: 8px; display: flex; flex-direction: column">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <div style="padding: 18px 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: #8C8984">{{g.name}}</div>
+      <sc-for list="{{g.items}}" as="s" hint-placeholder-count="4">
+        <button style="height: 50px; width: 100%; border: 0; border-bottom: 1px solid #1A1A1E; background: transparent; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 17px; text-align: left; color: {{s.color}}; font-weight: {{s.weight}}">
+          <span>{{s.name}}</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: {{s.tagColor}}">{{s.tag}}</span>
+        </button>
+      </sc-for>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(rgba(11,11,13,0), #0B0B0D 70%); pointer-events: none"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF6A1F","options":["#FF6A1F","#F2C14E","#5BE3A8","#7AA7FF"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FF6A1F';
+    const row = (name, now, fav) => ({
+      name,
+      tag: now ? '▶ NOW' : fav ? '★' : '›',
+      tagColor: now ? accent : fav ? '#C9C5BD' : '#5E5C58',
+      color: now ? accent : '#ECE8E1',
+      weight: now ? 600 : 400
+    });
+    const groups = [
+      { name: 'SYNTHS', items: [row('Aurora Pad', true), row('Dusk Synth'), row('Spacey Synth', false, true)] },
+      { name: 'KEYS & ORGANS', items: [row('Glass Organ'), row('Harmonium', false, true), row('Rusty Pump Organ'), row('Clavinet in the sky'), row('Felt Piano Tremolo'), row('Hammond Organ')] },
+      { name: 'STRINGS & WINDS', items: [row('Slow Strings'), row('Tanpura Shimmer'), row('Flamenco Tremolo')] }
+    ];
+    return { accent, groups };
+  }
+}
+</script>
+</body>
+</html>

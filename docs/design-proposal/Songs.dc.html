@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drone Tilt — Songs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0D}
+a{color:#ECE8E1}a:hover{color:#ffffff}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+input::placeholder{color:#8C8984}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #0B0B0D; color: #ECE8E1; font-family: 'Inter Tight', system-ui, sans-serif; display: flex; flex-direction: column; padding: 18px 18px 0">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+    <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px; letter-spacing: 0.22em">SONGS</span>
+    <div style="display: flex; gap: 8px">
+      <button aria-label="Import from iReal Pro" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #2A2A2F; background: #141417; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #C9C5BD">IMPORT</button>
+      <button aria-label="Add a song" style="width: 40px; height: 40px; border-radius: 20px; border: 0; background: {{accent}}; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0D" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <label style="margin-top: 12px; height: 46px; border-radius: 14px; background: #121215; border: 1px solid #1F1F23; display: flex; align-items: center; gap: 10px; padding: 0 14px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C8984" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg>
+    <input type="search" placeholder="Search titles and composers" aria-label="Search songs" style="flex: 1; border: 0; background: transparent; outline: none; font-size: 16px">
+  </label>
+
+  <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #121215; border-radius: 14px; padding: 4px">
+    <button aria-pressed="true" style="height: 40px; border-radius: 10px; border: 0; background: #26262B; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em">ALL</button>
+    <button aria-pressed="false" style="height: 40px; border-radius: 10px; border: 0; background: transparent; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #9A978F">★ FAVS</button>
+    <button aria-pressed="false" style="height: 40px; border-radius: 10px; border: 0; background: transparent; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #9A978F">RECENT</button>
+    <button aria-pressed="false" style="height: 40px; border-radius: 10px; border: 0; background: transparent; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #9A978F">LISTS</button>
+  </div>
+
+  <div style="margin-top: 14px; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #8C8984">
+    <span>7 SONGS</span><span>SORT · A–Z ▾</span>
+  </div>
+
+  <div style="margin-top: 4px; display: flex; flex-direction: column">
+    <sc-for list="{{songs}}" as="s" hint-placeholder-count="7">
+      <button style="height: 64px; width: 100%; border: 0; border-bottom: 1px solid #1A1A1E; background: transparent; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; text-align: left">
+        <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+          <span style="font-size: 17px; font-weight: {{s.weight}}; color: {{s.color}}">{{s.title}}</span>
+          <span style="font-size: 13px; color: #8C8984">{{s.sub}}</span>
+        </span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8C8984; flex: none">{{s.count}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1"></div>
+  <nav aria-label="Screens" style="height: 72px; margin: 0 -18px; border-top: 1px solid #1C1C20; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: #8C8984"><span style="width: 5px; height: 5px"></span>PLAY</a>
+    <a href="Songs.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: #ECE8E1"><span style="width: 5px; height: 5px; border-radius: 50%; background: {{accent}}"></span>SONGS</a>
+    <a href="Midi.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: #8C8984"><span style="width: 5px; height: 5px"></span>MIDI</a>
+    <a href="Settings.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: #8C8984"><span style="width: 5px; height: 5px"></span>SETTINGS</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF6A1F","options":["#FF6A1F","#F2C14E","#5BE3A8","#7AA7FF"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#FF6A1F';
+    const list = [
+      ['Ash and Ember', 'Drone Tilt · D minor', '8 CH', false],
+      ['Lantern', 'Drone Tilt · A♭ major', '6 CH', false],
+      ['Low Cloud', 'Drone Tilt · E minor', '6 CH', false],
+      ['Mystic Chord (after Scriabin)', 'Notes', '4 CH', false],
+      ['Night Ferry', 'Drone Tilt · B♭ minor', '8 CH', true],
+      ['Still Water', 'Drone Tilt · C major', '4 CH', false],
+      ['Tone Row', '12 tones in 10 chords', '10 CH', false]
+    ];
+    const songs = list.map(([title, sub, count, now]) => ({ title, sub: now ? '▶ Playing · ' + sub : sub, count, color: now ? accent : '#ECE8E1', weight: now ? 600 : 500 }));
+    return { accent, songs };
+  }
+}
+</script>
+</body>
+</html>

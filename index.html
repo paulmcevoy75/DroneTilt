@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <title>Drone Tilt</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Drone Tilt" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="bootSplash" style="position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;background:#0b0b0d;color:#ff6a1f;font:600 16px/1.4 system-ui,sans-serif;letter-spacing:0.12em">STARTING DRONE TILT…</div>
+  <!-- If something stops the app from starting, say so on screen instead of showing nothing. -->
+  <div id="bootError" hidden style="position:fixed;inset:auto 12px 12px 12px;z-index:99;padding:12px 14px;border-radius:12px;background:#3a1410;color:#ffd9cf;font:13px/1.4 system-ui,sans-serif;white-space:pre-wrap"></div>
+  <script>
+    (function () {
+      var errs = [];
+      function show() {
+        var el = document.getElementById('bootError');
+        if (!el || !errs.length) return;
+        el.textContent = 'Drone Tilt had a problem starting:\n' + errs.slice(0, 4).join('\n');
+        el.hidden = false;
+      }
+      window.addEventListener('error', function (e) { errs.push((e.message || 'error') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')); if (!window.__dtBooted) show(); });
+      window.addEventListener('unhandledrejection', function (e) { errs.push('Unhandled: ' + ((e.reason && e.reason.message) || e.reason)); if (!window.__dtBooted) show(); });
+      setTimeout(function () { if (!window.__dtBooted) { if (!errs.length) errs.push('The app did not finish starting.'); show(); } }, 8000);
+    })();
+  </script>
+  <main id="app">
+    <!-- ================= PLAY ================= -->
+    <section class="view" id="view-play" data-view="play">
+      <header class="p-top">
+        <div class="brand" id="brand">Drone Tilt</div>
+        <div class="p-top-right">
+          <button class="icon-btn" id="infoBtn" aria-label="How to use Drone Tilt">?</button>
+          <button class="icon-btn" id="fullBtn" aria-label="Full-screen visuals"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <button class="icon-btn" id="chordViewBtn" aria-label="Full-screen chord view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M12 10.5v5"/><circle cx="12" cy="7.8" r="0.4" fill="currentColor"/></svg></button>
+          <button class="cam-pill" id="camToggle" aria-pressed="false" aria-label="Turn head tracking on or off">
+            <span class="cam-face">
+              <span class="cam-video"><video id="video" playsinline muted></video><canvas id="faceCanvas"></canvas></span>
+              <span class="cam-off-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg></span>
+            </span>
+            <span class="cam-status" id="camStatus">Camera off</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- The display: tap it for the next chord. -->
+      <div class="stage display" id="stage">
+        <div class="d-top">
+          <button class="mode-chip" id="chordsBtn" aria-label="Chords: song or random, transpose, save">Song ›</button>
+          <span class="d-title" id="dTitle"></span>
+          <span class="d-pos" id="dPos"></span>
+        </div>
+        <div class="chord-line" id="chordLine">
+          <div class="next-up" aria-live="polite"><span class="next-label" id="nextLabel">Next</span><span class="next-chord" id="nextChord"></span></div>
+          <h1 class="chord-now" id="chordNow">—</h1>
+        </div>
+        <p class="chord-sub" id="chordSub"></p>
+        <ol class="steps" id="steps" aria-label="Progression"></ol>
+        <ol class="history" id="history" aria-label="Last chords played"></ol>
+        <div class="d-bottom"><span class="d-sound" id="dSound"></span><span class="badge" id="stateBadge" hidden></span><span class="d-vol">Vol <span id="volText">0 dB</span></span></div>
+      </div>
+
+      <p class="tilt-readout" id="tiltReadout">Tap the chord, or turn on the camera and use your head</p>
+
+      <!-- The level dial: the line is your head's tilt, the ball your nod and turn, the ring the volume.
+           Each head move's label can be tapped to do that move; its × / + switches the move off / on. -->
+      <div class="hud-row">
+        <div class="hud dial-panel" id="hud">
+          <div class="zone z-top tap" data-zone="nodBack">
+            <button class="zone-act" id="zoneTop"><span class="zg">▲ Nod back</span><span class="za" id="lblTop"></span></button>
+            <button class="zone-x" data-x="nodBack" aria-label="Switch nod back on or off"><span class="x-mark">×</span><span class="plus-mark">+</span></button>
+          </div>
+          <div class="zone z-left tap" data-zone="tiltLeft">
+            <button class="zone-act" id="zoneLeft"><span class="zg">◀ Tilt</span><span class="za" id="lblLeft"></span><i class="zone-fill" id="fillLeft"></i></button>
+            <button class="zone-x" data-x="tiltLeft" aria-label="Switch tilt left on or off"><span class="x-mark">×</span><span class="plus-mark">+</span></button>
+          </div>
+          <div class="zone z-right tap" data-zone="tiltRight">
+            <button class="zone-act" id="zoneRight"><span class="zg">Tilt ▶</span><span class="za" id="lblRight"></span><i class="zone-fill" id="fillRight"></i></button>
+            <button class="zone-x" data-x="tiltRight" aria-label="Switch tilt right on or off"><span class="x-mark">×</span><span class="plus-mark">+</span></button>
+          </div>
+          <div class="zone z-bottom tap" data-zone="nodForward">
+            <button class="zone-act" id="zoneBottom"><span class="zg">▼ Nod</span><span class="za" id="lblBottom"></span></button>
+          </div>
+          <div class="dial-wrap vol-meter" id="volMeter" role="slider" tabindex="0" aria-label="Volume — drag up or down on the dial" aria-valuemin="-24" aria-valuemax="6" aria-valuenow="0">
+            <svg class="dial" viewBox="0 0 160 160" aria-hidden="true">
+              <circle class="dial-track" cx="80" cy="80" r="72"/>
+              <circle class="dial-vol" id="volArc" cx="80" cy="80" r="72" pathLength="100" transform="rotate(90 80 80)"/>
+              <line class="dial-level" x1="18" y1="80" x2="142" y2="80"/>
+              <line class="dial-thresh" x1="56" y1="42" x2="104" y2="42"/>
+              <line class="dial-thresh" x1="56" y1="118" x2="104" y2="118"/>
+              <g id="hudTilt"><line class="hud-tilt" x1="22" y1="80" x2="138" y2="80"/></g>
+              <circle class="hud-dot" id="hudDot" cx="80" cy="80" r="8"/>
+            </svg>
+            <span class="turn-lbl l" id="lblTurnL"></span><span class="turn-lbl r" id="lblTurnR"></span>
+          </div>
+          <button class="vol-x" id="volX" aria-label="Head-turn volume on or off"><span class="vx-lbl">Turn vol</span><span class="vx-btn"><span class="x-mark">×</span><span class="plus-mark">+</span></span></button>
+        </div>
+      </div>
+
+      <div class="pads">
+        <button class="pad" id="prevPad" aria-label="Previous chord"><svg viewBox="0 0 24 24"><path d="M18 6l-8 6 8 6z"/><path d="M6 6v12"/></svg><span>Prev</span></button>
+        <button class="pad pad-play" id="hudPlay" aria-label="Play or stop the drone"><svg class="play-icon" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><svg class="stop-icon" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span class="pl">Play</span><span class="st">Stop</span></button>
+        <button class="pad" id="nextPad" aria-label="Next chord"><svg viewBox="0 0 24 24"><path d="M6 6l8 6-8 6z"/><path d="M18 6v12"/></svg><span>Next</span></button>
+        <div class="pad level-pad">
+          <button class="level-btn" id="calibrateBtn" aria-label="Set this head position as level (4-second countdown)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M2 12h4.5M17.5 12H22"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><span>Level</span><span class="count" id="levelCount"></span></button>
+          <button class="lock-btn" id="lockBtn" aria-pressed="false" aria-label="Level lock: hold the level position"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path class="shackle" d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/><path class="shackle-open" d="M8.5 11V8a3.5 3.5 0 0 1 6.6-1.6"/></svg></button>
+        </div>
+      </div>
+
+      <div class="play-extras" id="playExtras" hidden>
+        <form class="play-type" id="playTypeForm" autocomplete="off">
+          <input id="playChords" type="text" spellcheck="false" autocapitalize="off" placeholder="Type chords, e.g. Dm9 G7b13 Cmaj9" aria-label="Type chords" />
+          <button class="pill-btn" id="playChordsGo" type="submit">Play these</button>
+        </form>
+        <div class="play-amb" id="playAmbSlot"></div>
+      </div>
+
+      <div class="staff-wrap" id="staffWrap" hidden>
+        <div class="staff-head"><span>Chords</span><button class="link-btn" id="staffSave">Save PDF ›</button></div>
+        <svg class="staff" id="staff" aria-label="The last chords on a staff"></svg>
+      </div>
+
+      <div class="sound-area">
+        <button class="tile sound-tile" id="soundTile"><span class="t-lbl">Sound</span><span class="t-val" id="soundName"></span></button>
+        <div class="tile amb-tile mini">
+          <button class="amb-btn" id="ambBtn"><span class="lbl">Ambience</span><span class="val"></span></button>
+          <input type="range" id="ambVolQuick" min="0" max="1" step="0.01" aria-label="Ambience volume (all the way down turns it off)" />
+        </div>
+        <label class="tile tone-tile mini">
+          <span class="t-lbl">Tone <em id="toneOut"></em></span>
+          <input type="range" id="tone" min="-1" max="1" step="0.05" aria-label="Tone: warmer to brighter" />
+        </label>
+        <label class="mini" hidden>
+          <span>Octave bass</span>
+          <select id="subMode">
+            <option value="0">Off</option>
+            <option value="1">One octave down</option>
+            <option value="2">Two octaves down</option>
+          </select>
+        </label>
+        <!-- Sounds: a list sheet on phones; always showing in its own column on computers. -->
+        <div class="sound-panel" id="soundPanel">
+          <div class="sp-sheet">
+            <div class="sp-bar"><span class="sp-title">Sounds</span><button class="close-btn" id="soundClose" aria-label="Close">✕</button></div>
+            <div class="wheel-wrap"><div class="wheel" id="wheel" role="listbox" aria-label="Sounds"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CHORDS & SONGS ================= -->
+    <section class="view" id="view-chords" data-view="chords" hidden>
+      <div class="segmented mode-seg" id="modeSeg">
+        <button data-mode="song">Song</button>
+        <button data-mode="random">Random chords</button>
+      </div>
+      <div class="card" id="randomPanel" hidden>
+        <h3>Random chords</h3>
+        <p class="hint">Every “next” picks a new chord, voice-led smoothly from the one before. The next chord shows above the current one on the Play screen, with the last five chords underneath. You can also switch Random chords on and off right on the Play screen.</p>
+        <div class="sliders">
+          <label>Harmonic relationship <output>near ⟷ far</output>
+            <input type="range" id="far" min="0" max="1" step="0.05" /></label>
+        </div>
+        <label class="field"><span class="field-name">Chord colours</span>
+          <select id="colours">
+            <option value="triads">Triads (major, minor, sus, dim, aug, inversions)</option>
+            <option value="overbass">Triads over bass notes (D/C, B♭/C, Em/C…)</option>
+            <option value="simple">Simple (triads, 7ths, sus)</option>
+            <option value="jazz">Jazz (adds 9ths, 13ths, altered)</option>
+            <option value="all">Everything (all advanced chords)</option>
+          </select></label>
+        <button class="pill-btn" id="saveRandom">Turn the last chords into a song</button>
+      </div>
+      <div class="songs-list" id="songsList" data-song-only>
+        <div class="songs-head"><h2>Songs</h2><button class="primary" id="libNew">＋ Add a song</button></div>
+        <input type="search" id="libSearch" class="search" placeholder="Search titles, composers, styles" />
+      <div class="segmented" id="libSeg">
+        <button data-filter="mine">My songs</button>
+        <button data-filter="ireal">iReal Pro</button>
+        <button data-filter="all">All</button>
+      </div>
+      <div class="lib-row"><select id="libPlaylist" aria-label="Playlist"></select><select id="libSort" aria-label="Sort by"></select><span class="count" id="libCount"></span></div>
+      <button class="link-btn" id="libListDel" hidden>Delete this playlist</button>
+      <ul class="song-list" id="songList"></ul>
+      <div class="row">
+        <button id="libImportBtn">Import from iReal Pro</button>
+      </div>
+      <div class="import" id="importPanel" hidden>
+        <h3>Import from iReal Pro</h3>
+        <ol class="hint">
+          <li><b>Easiest:</b> in iReal Pro, share a song, a playlist, or your Backup file and choose <b>Drone Tilt</b> in the share menu. It imports straight away.</li>
+          <li>Or tap an iReal Pro link on your phone and choose to open it with Drone Tilt.</li>
+          <li>Or paste a link / message below, or pick a saved HTML or backup file.</li>
+        </ol>
+        <textarea id="importText" rows="3" placeholder="Paste here (irealb://…)"></textarea>
+        <div class="row">
+          <button class="primary" id="importGo">Import</button>
+          <label class="file-btn">Choose file…<input type="file" id="importFile" accept=".html,.htm,.txt,text/html,text/plain" /></label>
+        </div>
+        <p class="hint" id="importResult" role="status"></p>
+      </div>
+      </div>
+      <div class="song-editor" id="songEditor" data-song-only hidden>
+      <button class="link-btn back-link" id="openLibrary">‹ Songs</button>
+      <div class="song-head">
+        <input id="songTitle" class="song-title" aria-label="Song title" maxlength="80" />
+        <button class="pill-btn ireal" id="irealBtn" hidden>iReal Pro</button>
+        <button class="pill-btn" id="playSongBtn">▶ Play</button>
+        <button class="pill-btn primary" id="saveSong">Save</button>
+      </div>
+      <p class="song-meta" id="songMeta" data-song-only></p>
+      <div class="sheet-head small" data-song-only><span class="count" id="chordCount"></span><button class="link-btn" id="newSongBtn" hidden>New song</button></div>
+      <div class="tap-row" data-song-only>
+        <span class="field-name">Tap a chord to</span>
+        <div class="segmented small-seg" id="tapSeg">
+          <button data-tap="edit">Edit it</button>
+          <button data-tap="mute">Mute it</button>
+        </div>
+      </div>
+      <p class="hint mute-info" data-song-only><span id="muteInfo"></span> <button class="link-btn" id="unmuteAll">Unmute all</button></p>
+      <ol class="chord-grid" id="chordGrid" data-song-only></ol>
+
+      <div class="editor" id="editor" data-song-only>
+        <h3 id="editorTitle">Step 1</h3>
+        <div class="segmented" id="typeSeg" role="tablist">
+          <button data-type="chord" role="tab">Chord</button>
+          <button data-type="notes" role="tab">My notes</button>
+          <button data-type="scale" role="tab">Scale</button>
+        </div>
+
+        <div class="panel" data-panel="chord">
+          <div class="field"><span class="field-name">Root</span><div class="roots" id="rootPicker"></div></div>
+          <div class="field">
+            <span class="field-name">Type</span>
+            <div class="qualities" id="qualityPicker"></div>
+          </div>
+          <label class="switch-row"><input type="checkbox" id="advancedToggle" /><span class="switch"></span> Advanced chords</label>
+          <div id="advancedPicker" hidden></div>
+          <label class="field inline"><span class="field-name">Bass note</span><select id="bassPicker"></select></label>
+        </div>
+
+        <div class="panel" data-panel="notes" hidden>
+          <p class="hint">Tap any notes to build your own chord. The lowest one you pick is the bass unless you choose another. With more than four notes, the voices drift around inside them.</p>
+          <div class="keyboard" id="notesKeyboard"></div>
+          <label class="field inline"><span class="field-name">Bass note</span><select id="notesBass"></select></label>
+          <label class="field inline"><span class="field-name">Name (optional)</span><input id="notesName" maxlength="24" placeholder="e.g. Cloud" /></label>
+        </div>
+
+        <div class="panel" data-panel="scale" hidden>
+          <p class="hint">The drone plays the root in the bass while the upper voices slowly wander through the scale.</p>
+          <div class="field"><span class="field-name">Root</span><div class="roots" id="scaleRootPicker"></div></div>
+          <label class="field"><span class="field-name">Scale</span><select id="scaleSelect"></select></label>
+          <div id="customScale" hidden>
+            <p class="hint">Make a scale: tap the notes you want (the root is always included).</p>
+            <div class="keyboard" id="scaleKeyboard"></div>
+            <label class="field inline"><span class="field-name">Name</span><input id="scaleName" maxlength="24" placeholder="my scale" /></label>
+          </div>
+        </div>
+
+        <div class="edit-actions">
+          <button id="moveLeft">Move earlier</button>
+          <button id="moveRight">Move later</button>
+          <button id="duplicate">Duplicate</button>
+          <button id="remove" class="danger">Delete</button>
+        </div>
+      </div>
+
+      <div class="quick" data-song-only>
+        <h3>Type chords</h3>
+        <p class="hint">Type or paste chords in almost any style — <code>Dm9 G7b13 Cmaj9</code>, <code>D-7 G7(b9,#11) C^7</code>, <code>Bø E7alt Am(maj7)</code>, <code>F6/9 Csus2/G Ab+7 C7no3</code>. Bar lines, beat slashes, <code>%</code> (repeat) and N.C. are fine. Chords without a ready-made name are played exactly as written.</p>
+        <textarea id="quickText" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <p class="error" id="quickError" role="alert"></p>
+        <div class="row">
+          <button class="primary" id="quickApply">Use these chords</button>
+          <select id="templates"><option value="">Start from a progression…</option></select>
+        </div>
+        <div class="row transpose">
+          <span class="field-name">Transpose</span>
+          <button id="transDown" aria-label="Transpose down a semitone">−1</button>
+          <button id="transUp" aria-label="Transpose up a semitone">+1</button>
+          <label class="loop"><input type="checkbox" id="loopToggle" /> Loop back to the first chord</label>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="view" id="view-settings" data-view="settings" hidden>
+      <div class="sheet-head"><h2>Settings</h2></div>
+
+      <details class="card" id="aboutCard">
+        <summary>About Drone Tilt</summary>
+        <p>My name is Paul McEvoy and I’m a guitar player and luthier. I was thinking of an app for practice that would switch between chords while you were playing your instrument but it turned into something that can be an accompaniment to performance and improvisation. I hope you enjoy it!</p>
+        <p><a href="https://paulmcevoyguitars.com" target="_blank" rel="noopener">paulmcevoyguitars.com</a></p>
+        <p class="hint" id="editionNote"></p>
+        <p class="hint">Built with open-source software: face and hand tracking by Google MediaPipe (Face Landmarker and Hand Landmarker models and Tasks library, Apache License 2.0); app framework Capacitor (MIT License); Keep Awake plugin (MIT License). Numbers-station voice recorded for Drone Tilt. <i>Moby-Dick</i>, Verlaine’s poems and Pushkin’s “Я помню чудное мгновенье” are in the public domain; the French voice is MBROLA “fr4” via eSpeak NG; the Russian voice is RHVoice “Aleksandr” (LGPL). Staff symbols: Noto Music (SIL Open Font License).</p>
+      </details>
+
+      <details class="card" id="manualCard">
+        <summary>User manual</summary>
+        <div id="manual"></div>
+      </details>
+
+      <h3 class="section">Head gestures</h3>
+      <div class="gesture-map" id="gestureMap"></div>
+      <p class="error" id="gestureWarn"></p>
+      <label class="switch-row"><input type="checkbox" id="nextToggle" /><span class="switch"></span> Show the next chord (above the current chord)</label>
+      <label class="switch-row"><input type="checkbox" id="turnToggle" /><span class="switch"></span> Turn head to change volume (right = louder, left = softer, centre = hold)</label>
+      <label class="switch-row"><input type="checkbox" id="moveHoldToggle" /><span class="switch"></span> When the phone moves or turns, hold the sound and ignore head moves until the level is found again (uses the phone’s motion sensor)</label>
+      <div class="sliders">
+        <label>Volume change speed <output id="turnSpeedOut"></output><input type="range" id="turnSpeed" min="2" max="15" step="1" /></label>
+        <label>Nod needed <output id="nodAmountOut"></output><input type="range" id="nodAmount" min="0.25" max="1.2" step="0.05" /></label>
+        <label>Tilt needed <output id="tiltDegOut"></output><input type="range" id="tiltDeg" min="6" max="30" step="1" /></label>
+        <label>Long tilt takes <output id="tiltHoldOut"></output><input type="range" id="tiltHold" min="0.6" max="3" step="0.1" /></label>
+        <label>Pause after each change <output id="holdOut"></output><input type="range" id="hold" min="0.2" max="3" step="0.1" /></label>
+        <label>Fade-out length <output id="fadeLenOut"></output><input type="range" id="fadeLen" min="3" max="30" step="1" /></label>
+      </div>
+
+      <h3 class="section">Sound</h3>
+      <p class="hint">Tap ☆ to add a sound to your favourites — the “next sound” gesture cycles through them.</p>
+      <div id="presetList"></div>
+      <div class="sliders">
+        <label>Volume <output id="volumeOut"></output><input type="range" id="volume" min="0" max="1" step="0.01" /></label>
+        <label>Glide between chords <output id="glideOut"></output><input type="range" id="glide" min="0.05" max="4" step="0.05" /></label>
+        <label>Reverb <output id="reverbOut"></output><input type="range" id="reverb" min="0" max="1" step="0.01" /></label>
+        <label>Blend between sounds <output id="blendOut"></output><input type="range" id="blend" min="2" max="10" step="0.5" /></label>
+      </div>
+
+      <h3 class="section">Ambience</h3>
+      <p class="hint">A background sound over the drone, on its own volume. It isn’t affected by the head-turn volume, and it fades out with the end-of-performance gesture.</p>
+      <button class="amb-btn wide" id="ambBtn2"><span class="lbl">Ambience — tap to choose, hear and ★ favourites</span><span class="val"></span></button>
+      <div class="sliders"><label>Ambience volume <output id="ambVolumeOut"></output><input type="range" id="ambVolume" min="0" max="1" step="0.01" /></label></div>
+      <label class="switch-row"><input type="checkbox" id="ambPause" /><span class="switch"></span> Pause the ambience too when the drone is paused</label>
+      <p class="hint"><b>Rotating fade</b> moves through your ★ favourites, in turn, each melting slowly into the next. <b>Drifting Journey</b> wanders through all of them at random, starting with wind.</p>
+
+      <h4 class="group-head">Your own sounds</h4>
+      <p class="hint">Add recordings from your phone (children playing, a real numbers station, a market…). They loop under the drone and join the drifting journey. Only add recordings you made yourself or that are licensed for your use.</p>
+      <ul class="user-sounds" id="userSoundList"></ul>
+      <label class="file-btn">Add a sound…<input type="file" id="userSoundFile" accept="audio/*" /></label>
+      <p class="hint" id="userSoundMsg" role="status"></p>
+
+      <h3 class="section">Scales &amp; note sets</h3>
+      <label class="field"><span class="field-name">How often the voices move</span>
+        <select id="wander">
+          <option value="0">Don’t move</option>
+          <option value="8">Slowly (about every 8 s)</option>
+          <option value="4">Medium (about every 4 s)</option>
+          <option value="2">Quickly (about every 2 s)</option>
+        </select></label>
+
+      <h3 class="section">Performance</h3>
+      <label class="switch-row"><input type="checkbox" id="lightToggle" /><span class="switch"></span> Light sound engine (smoother on older phones)</label>
+      <p class="hint">If the sound crackles or drops out: turn on Light sound engine, close other apps, turn off Battery Saver, and keep the phone out of direct sun.</p>
+      <p class="version" id="versionLabel"></p>
+    </section>
+    <section class="view" id="view-midi" data-view="midi" hidden>
+      <div class="sheet-head midi-head"><h2 class="midi-brand">miditilt</h2><span class="midi-led" id="midiLed" title="MIDI activity"></span></div>
+      <p class="hint">Your head and hands as a MIDI controller — play chords on a synth, work a looper, ride effects, or drive music software.</p>
+
+      <div class="midi-cols"><div class="midi-col">
+      <div class="card midi-card">
+        <label class="switch-row"><input type="checkbox" id="midiOn" /><span class="switch"></span> <b>Send MIDI</b></label>
+        <div class="midi-row">
+          <label class="grow">Output <select id="midiOut"></select></label>
+          <button class="pill-btn" id="midiRefresh" title="Look for MIDI devices again">↻</button>
+        </div>
+        <p class="hint" id="midiStatus"></p>
+      </div>
+
+      <div class="card midi-card">
+        <div class="midi-row">
+          <div class="segmented midi-seg" id="midiTrack" role="radiogroup" aria-label="Tracking">
+            <button data-v="head">Head</button><button data-v="hands">Hands</button><button data-v="both">Both</button>
+          </div>
+          <button class="pill-btn" id="midiCam">Camera on</button>
+        </div>
+        <div class="midi-preview"><canvas id="midiPreview" width="320" height="240"></canvas><span id="midiTrackStatus">Camera off</span></div>
+        <label class="switch-row"><input type="checkbox" id="midiDrone" /><span class="switch"></span> Hear the Drone Tilt sound too</label>
+        <label class="switch-row"><input type="checkbox" id="midiSwap" /><span class="switch"></span> Swap left and right hands</label>
+      </div>
+
+      <h3 class="section">Chord notes</h3>
+      <div class="card midi-card">
+        <label class="switch-row"><input type="checkbox" id="midiNotesOn" /><span class="switch"></span> Send the chords as notes (while the drone plays)</label>
+        <div class="midi-row wrap">
+          <label>Channel <select id="midiNotesCh"></select></label>
+          <label>Octave <select id="midiNotesOct"><option value="-2">−2</option><option value="-1">−1</option><option value="0">0</option><option value="1">+1</option><option value="2">+2</option></select></label>
+          <label class="grow">Velocity <output id="midiVelOut"></output><input type="range" id="midiVel" min="1" max="127" step="1" /></label>
+        </div>
+        <label class="switch-row"><input type="checkbox" id="midiRestrike" /><span class="switch"></span> Re-strike every note on each chord (off: only the notes that change)</label>
+      </div>
+
+      </div><div class="midi-col">
+      <h3 class="section">Mappings</h3>
+      <div class="midi-row">
+        <label class="grow">Preset <select id="midiPreset"></select></label>
+        <button class="pill-btn" id="midiLoadPreset">Load</button>
+      </div>
+      <p class="hint" id="midiPresetAbout"></p>
+      <div id="midiRows"></div>
+      <div class="midi-row">
+        <button class="pill-btn" id="midiAddCont">＋ Movement → CC</button>
+        <button class="pill-btn" id="midiAddTrig">＋ Gesture → switch</button>
+      </div>
+      <p class="hint">To link a control in your software or pedal: put it in MIDI learn, then tap <b>Send</b> on the row. Everything else stays quiet for a moment so it learns the right one.</p>
+
+      <h3 class="section">Monitor</h3>
+      <ol class="midi-log" id="midiLog"></ol>
+      <button class="pill-btn" id="midiPanic">All notes off (panic)</button>
+
+      <details class="card">
+        <summary>Connecting</summary>
+        <div id="midiHelp"></div>
+      </details>
+      </div></div>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="play" aria-selected="true"><i aria-hidden="true"></i>Play</button>
+    <button role="tab" data-tab="chords" aria-selected="false"><i aria-hidden="true"></i>Songs</button>
+    <button role="tab" data-tab="midi" aria-selected="false" id="midiTab"><i aria-hidden="true"></i>MIDI</button>
+    <button role="tab" data-tab="settings" aria-selected="false"><i aria-hidden="true"></i>Settings</button>
+  </nav>
+
+  <!-- Full-screen mode: no text, the level in the middle, moving pictures behind -->
+  <div class="immersive" id="immersive" hidden>
+    <canvas id="viz"></canvas>
+    <div class="imm-chords" aria-live="polite">
+      <div class="imm-now" id="immNow"></div>
+      <div class="imm-next" id="immNext"></div>
+    </div>
+    <svg class="imm-level" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="96" class="imm-ring"/>
+      <circle cx="100" cy="100" r="96" class="imm-vol" id="immVol" pathLength="100" transform="rotate(90 100 100)"/>
+      <line x1="10" y1="100" x2="190" y2="100" class="imm-thresh" id="immThreshT"/>
+      <line x1="10" y1="100" x2="190" y2="100" class="imm-thresh" id="immThreshB"/>
+      <g id="immTilt"><line x1="14" y1="100" x2="186" y2="100" class="imm-line"/></g>
+      <circle cx="100" cy="100" r="7" class="imm-dot" id="immDot"/>
+    </svg>
+  </div>
+
+  <!-- Chords: song or random, and the random-chord controls -->
+  <div class="overlay" id="chordsOverlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="chordsTitle">
+      <div class="sheet-bar"><h2 id="chordsTitle">Chords</h2><button class="close-btn" data-close aria-label="Close">✕</button></div>
+      <div class="segmented" id="playModeSeg">
+        <button data-mode="song">Song</button>
+        <button data-mode="random" id="playModeRandom">Random</button>
+      </div>
+      <label class="switch-row rand-switch" id="randSwitch" hidden><input type="checkbox" id="randToggle" /><span class="switch"></span> Random chords</label>
+      <div class="random-bar">
+        <div class="cs-label">Last chords</div>
+        <ol class="history cs-history" id="historySheet" aria-hidden="true"></ol>
+        <div class="cs-row"><span class="cs-label">Harmonic relationship</span><output id="farOut"></output></div>
+        <label class="far-play"><input type="range" id="farPlay" min="0" max="1" step="0.05" aria-label="How far the next random chord can move" /></label>
+        <div class="cs-ends"><span>Close</span><span>Far</span></div>
+        <div class="cs-label">Chord colours</div>
+        <select id="coloursPlay" aria-label="Chord colours" hidden>
+          <option value="triads">Triads</option>
+          <option value="overbass">Triads over bass notes</option>
+          <option value="simple">Simple chords</option>
+          <option value="jazz">Jazz colours</option>
+          <option value="all">Everything</option>
+        </select>
+        <ul class="pick-list" id="coloursList"></ul>
+      </div>
+      <div class="cs-song" data-song-only id="csSong">
+        <div class="cs-row"><span class="cs-label">Key</span>
+          <span class="transpose-play" id="transposePlay"><button class="pill-btn" id="playTransDown" aria-label="Transpose the song down a semitone">−1</button><button class="pill-btn" id="playTransUp" aria-label="Transpose the song up a semitone">+1</button></span>
+        </div>
+      </div>
+      <label class="switch-row" id="showChordsSwitch"><input type="checkbox" id="showChords" /><span class="switch"></span> Show chords on a staff</label>
+      <div class="cs-actions">
+        <button class="pill-btn" id="saveRandomPlay">Keep as song</button>
+        <button class="pill-btn" id="saveChords" title="Save up to the last 20 chords as a PDF">Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambience picker -->
+  <div class="overlay" id="ambOverlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ambTitle">
+      <div class="sheet-bar"><h2 id="ambTitle">Ambience</h2><button class="close-btn" data-close aria-label="Close">✕</button></div>
+      <p class="hint">Tap one to hear it. Tap ☆ to add it to your favourites — <b>Rotating fade</b> moves slowly through your ★ favourites.</p>
+      <ul class="amb-list" id="ambList"></ul>
+    </div>
+  </div>
+
+  <!-- Info overlay -->
+  <div class="overlay" id="infoOverlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+      <div class="sheet-bar"><h2 id="infoTitle">Quick guide</h2><button class="close-btn" data-close aria-label="Close">✕</button></div>
+      <div id="infoBody"></div>
+    </div>
+  </div>
+
+  <!-- Song library -->
+  <div class="overlay" id="addListOverlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addListTitle">
+      <div class="sheet-bar"><h2 id="addListTitle">Add to…</h2><button class="close-btn" data-close aria-label="Close">✕</button></div>
+      <ul class="amb-list" id="addListItems"></ul>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
